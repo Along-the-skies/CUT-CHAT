@@ -5,7 +5,7 @@ NEXUS is a private messaging app for a five-person circle, built with Next.js Ap
 ## Features included
 
 - Responsive dark-first sign-in and registration pages, password reset flow, email verification callback, and session-aware protected app route.
-- Invite code and email allowlist enforced in a database trigger, with a transaction lock and a hard maximum of five profiles.
+- Shared invite code checked in a database trigger, with a transaction lock and a hard maximum of five profiles.
 - Member directory, private one-to-one conversations, and one shared group conversation.
 - Persistent messages with live database updates, typing broadcasts, reactions, replies, editing, deletion, saved messages, pins, conversation mute, global message search, unread badges, read receipts, and in-app notifications.
 - Private Supabase Storage bucket, membership-based access policies, 25 MB file limit, and short-lived signed download links.
@@ -15,24 +15,22 @@ NEXUS is a private messaging app for a five-person circle, built with Next.js Ap
 ## Local setup
 
 1. Install Node.js 20.9 or newer and npm.
-2. Create a Supabase project. In its SQL editor, run `supabase/migrations/202612060001_initial_schema.sql`.
+2. Create a Supabase project. In its SQL editor, run `supabase/migrations/202612060001_initial_schema.sql`, then `supabase/migrations/202612060002_shared_invite_code.sql`.
 3. Copy `.env.example` to `.env.local` and fill in the project URL and publishable/anon key from Supabase project settings. Keep any service-role key server-only; the app does not need it at runtime.
 4. In Supabase Authentication settings, enable email/password sign-in and configure the site URL plus redirect URL `http://localhost:3000/auth/callback`.
-5. Create an invitation for each approved member. Generate a long random code and store only its SHA-256 digest:
+5. Set the shared signup code in the Supabase SQL editor. Replace `YOUR_SHARED_CODE` with your private code and run:
 
    ```sql
-   insert into public.invitations(email, code_hash, expires_at)
-   values (
-     lower('member@example.com'),
-     encode(extensions.digest('paste-a-long-random-code-here', 'sha256'), 'hex'),
-     now() + interval '14 days'
-   );
+   insert into public.shared_invite_code(id, code_hash)
+   values (true, encode(extensions.digest('YOUR_SHARED_CODE', 'sha256'), 'hex'))
+   on conflict (id) do update
+   set code_hash=excluded.code_hash, updated_at=now();
    ```
 
-   Send that code and the matching email to the invited person privately. Each invitation is one-use and tied to its email. The fifth approved profile fills the instance; further signups fail in the database.
+   Each person registers with their own email and password, then enters this code. Supabase email verification should also be enabled. The database accepts up to five profiles, including concurrent signup attempts; further signups fail.
 6. Run `npm install`, `npm run dev`, then open `http://localhost:3000`.
 
-The first verified member is made administrator of the seeded group. Later invited members join the same group as members. Keep invitation management in the Supabase SQL editor or a trusted admin environment; no public invitation endpoint is exposed.
+The first verified member is made administrator of the seeded group. Later members join the same group as members. The shared code is only for registration; returning members sign in with their email and password.
 
 ## Vercel deployment
 
@@ -44,7 +42,7 @@ The first verified member is made administrator of the seeded group. Later invit
 ## Security and limitations
 
 - This app is private by membership rules, but it does **not** implement end-to-end encryption. Supabase project administrators can access stored data.
-- Public registration is unusable without a valid email-bound one-use code. The database limits successful profiles to five, including concurrent signup attempts.
+- Public registration requires the shared code and is capped at five profiles, including concurrent signup attempts. Anyone who knows the shared code can try to claim one of the five slots, so share it only with your group.
 - The service-role key is not used by browser code. Do not expose it via a `NEXT_PUBLIC_` variable.
 - Realtime typing status uses Supabase broadcast. Presence tracks joined chat channels, but online/offline and last-seen indicators are not surfaced.
 - Browser notifications, invitation admin UI, avatar upload, markdown, voice messages, scheduled/disappearing messages, and export are not implemented yet. The schema reserves some of these tables/settings.

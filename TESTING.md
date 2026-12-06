@@ -11,5 +11,5 @@
 
 ## Requires a Supabase project
 
-Email delivery, invitation acceptance/rejection, the five-account limit, RLS behavior with signed-in accounts, realtime delivery, storage permissions, and session recovery still need an end-to-end check with invited users. Follow `README.md` to create invitations and test these flows before deploying.
+Email delivery, shared-code acceptance/rejection, the five-account limit, RLS behavior with signed-in accounts, realtime delivery, storage permissions, and session recovery still need an end-to-end check with test accounts. Follow `README.md` to configure the code and test these flows before deploying.
 
