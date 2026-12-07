@@ -15,7 +15,7 @@ NEXUS is a private messaging app for a five-person circle, built with Next.js Ap
 ## Local setup
 
 1. Install Node.js 20.9 or newer and npm.
-2. Create a Supabase project. In its SQL editor, run `supabase/migrations/202612060001_initial_schema.sql`, then `supabase/migrations/202612060002_shared_invite_code.sql`.
+2. Create a Supabase project. In its SQL editor, run `supabase/migrations/202612060001_initial_schema.sql`, then `supabase/migrations/202612060002_shared_invite_code.sql`, then `supabase/migrations/202612070001_conversation_member_profiles.sql`.
 3. Copy `.env.example` to `.env.local` and fill in the project URL and publishable/anon key from Supabase project settings. Keep any service-role key server-only; the app does not need it at runtime.
 4. In Supabase Authentication settings, enable email/password sign-in and add `http://localhost:3000/auth/callback` as an allowed redirect while developing locally. Set the confirmation email template link to `{{ .ConfirmationURL }}` so Supabase honors the redirect sent by the app.
 5. Set the shared signup code in the Supabase SQL editor. Replace `YOUR_SHARED_CODE` with your private code and run:

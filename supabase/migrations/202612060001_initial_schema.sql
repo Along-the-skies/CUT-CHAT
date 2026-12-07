@@ -29,7 +29,7 @@ create table public.conversations (
 );
 create table public.conversation_members (
   conversation_id uuid not null references public.conversations(id) on delete cascade,
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
   role text not null default 'member' check(role in ('admin','member')),
   joined_at timestamptz not null default now(), muted_until timestamptz,
   primary key(conversation_id,user_id)
